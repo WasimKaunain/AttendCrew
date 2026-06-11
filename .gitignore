@@ -1,0 +1,50 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+
+/captures
+.externalNativeBuild
+.cxx
+
+
+# Gradle
+.gradle/
+
+# Local configuration
+local.properties
+
+# Build outputs
+build/
+**/build/
+
+# Android Studio
+.idea/
+*.iml
+
+# Kotlin
+.kotlin/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Keystore files
+*.jks
+*.keystore
+
+# Generated APKs/AABs
+*.apk
+*.aab
+
+# Firebase (if present)
+google-services.json
