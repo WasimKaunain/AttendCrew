@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitInstance {
 
-    private const val BASE_URL = "https://attendancemanager-280g.onrender.com"
+    private const val BASE_URL = "https://app.aintsol.com/api"
 
     fun getApi(context: Context): ApiService {
         val isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

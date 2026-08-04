@@ -35,9 +35,9 @@ android {
     defaultConfig {
         applicationId = "com.attendcrew.app"
         minSdk = 23
-        targetSdk = 35
-        versionCode = 8
-        versionName = "1.2.0"
+        targetSdk = 36
+        versionCode = 9
+        versionName = "1.2.1"
         manifestPlaceholders["adIdEnabled"] = "false" // Disable Ad ID collection for Firebase Analytics
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
