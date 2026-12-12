@@ -1,50 +1,30 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-
-/captures
-.externalNativeBuild
-.cxx
-
-
-# Gradle
+# Gradle & Kotlin
 .gradle/
-
-# Local configuration
-local.properties
-
-# Build outputs
+.kotlin/
 build/
 **/build/
+.externalNativeBuild/
+.cxx/
+captures/
 
-# Android Studio
-.idea/
-*.iml
-
-# Kotlin
-.kotlin/
-
-# Logs
-*.log
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Keystore files
+# Local SDK & Signing Configuration
+local.properties
 *.jks
 *.keystore
 
-# Generated APKs/AABs
+# Generated Binaries
 *.apk
 *.aab
+*.ap_
+
+# Android Studio / IDE
+.idea/
+*.iml
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
 
 # Firebase (if present)
 google-services.json

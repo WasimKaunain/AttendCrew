@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.attendcrew.app.data.local.db.site.SiteGeofenceDao
 import com.attendcrew.app.data.local.db.site.SiteGeofenceEntity
 import net.sqlcipher.database.SupportFactory
@@ -26,7 +28,7 @@ import com.attendcrew.app.data.local.db.dashboard.RecentActivityEntity
         WeeklyDayEntity::class,
         RecentActivityEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -42,6 +44,13 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE attendance_outbox ADD COLUMN httpStatus INTEGER")
+                db.execSQL("ALTER TABLE attendance_outbox ADD COLUMN lastAttemptAt INTEGER")
+            }
+        }
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -67,7 +76,7 @@ abstract class AppDatabase : RoomDatabase() {
                 "attendance_manager.db"
             )
                 .openHelperFactory(factory)
-                .fallbackToDestructiveMigration()
+                .addMigrations(MIGRATION_7_8)
                 .build()
         }
     }

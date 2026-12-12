@@ -32,7 +32,26 @@ object WorkerSyncer {
             val body = resp.body() ?: error("Empty response")
 
             val entities = body.workers.map { it.toEntity() }
-            repo.upsertAll(entities)
+            repo.reconcileActiveWorkers(entities, body.activeWorkerIds)
+
+            // If incremental sync missed any newly active/reactivated workers (e.g. updated_at unchanged),
+            // perform a single full fetch to ensure their embeddings are present locally.
+            if (incremental && body.activeWorkerIds != null) {
+                val localIds = repo.getAll().mapTo(HashSet()) { it.workerId }
+                val missingActive = body.activeWorkerIds.any { it !in localIds }
+                if (missingActive) {
+                    val fullResp = api.syncWorkers(updatedAfter = null, includeEmbeddings = true)
+                    if (fullResp.isSuccessful) {
+                        val fullBody = fullResp.body()
+                        if (fullBody != null) {
+                            repo.reconcileActiveWorkers(
+                                fullBody.workers.map { it.toEntity() },
+                                fullBody.activeWorkerIds
+                            )
+                        }
+                    }
+                }
+            }
 
             // DEBUG LOGS
             val allWorkers = repo.getAll()

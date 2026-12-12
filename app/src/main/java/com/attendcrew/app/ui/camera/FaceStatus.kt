@@ -2,6 +2,7 @@ package com.attendcrew.app.ui.camera
 
 enum class FaceStatus {
     NO_FACE,           // no face detected
+    MULTIPLE_FACES,    // more than one face detected — ambiguous
     DETECTED,          // face found, checks running
     TOO_CLOSE,         // face too close to camera
     TOO_FAR,           // face too small / too far

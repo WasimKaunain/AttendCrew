@@ -26,6 +26,7 @@ fun FaceOverlay(
     // ── Border colour ─────────────────────────────────────────────────────
     val targetBorderColor = when (status) {
         FaceStatus.NO_FACE        -> Color.White
+        FaceStatus.MULTIPLE_FACES -> Color(0xFFFF4444)
         FaceStatus.DETECTED       -> Color(0xFFFFCC00)
         FaceStatus.TOO_CLOSE      -> Color(0xFFFF4444)
         FaceStatus.TOO_FAR        -> Color(0xFFFFCC00)
@@ -51,6 +52,7 @@ fun FaceOverlay(
     // ── Instruction text ──────────────────────────────────────────────────
     val instructionText = when (status) {
         FaceStatus.NO_FACE        -> "👤  Position your face\ninside the oval"
+        FaceStatus.MULTIPLE_FACES -> "👥  Only one person\nin frame please"
         FaceStatus.DETECTED       -> "⏳  Checking…"
         FaceStatus.TOO_CLOSE      -> "↔  Move farther away"
         FaceStatus.TOO_FAR        -> "↔  Move closer"
@@ -63,6 +65,7 @@ fun FaceOverlay(
     }
     val instructionColor = when (status) {
         FaceStatus.TOO_CLOSE,
+        FaceStatus.MULTIPLE_FACES,
         FaceStatus.LOW_BRIGHTNESS -> Color(0xFFFF6B6B)
         FaceStatus.BLINK_REQUIRED -> Color(0xFF40C8F4)
         FaceStatus.HOLD_STEADY    -> Color(0xFF51CF66)

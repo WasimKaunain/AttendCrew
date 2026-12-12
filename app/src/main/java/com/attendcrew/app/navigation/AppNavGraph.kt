@@ -3,6 +3,7 @@ package com.attendcrew.app.navigation
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.*
+import com.attendcrew.app.BuildConfig
 import com.attendcrew.app.data.local.AppPreferences
 import com.attendcrew.app.data.local.TokenManager
 import com.attendcrew.app.ui.login.AdminSiteSelectionScreen
@@ -10,6 +11,7 @@ import com.attendcrew.app.ui.login.LoginScreen
 import com.attendcrew.app.ui.main.MainShell
 import com.attendcrew.app.ui.workers.WorkersScreen
 import com.attendcrew.app.ui.camera.CameraScreen
+import com.attendcrew.app.ui.debug.DebugFaceTestScreen
 import com.attendcrew.app.ui.workers.WorkerAttendanceScreen
 import com.attendcrew.app.ui.splash.SplashScreen
 import java.net.URLDecoder
@@ -87,6 +89,11 @@ fun AppNavGraph(
             val workerId =back.arguments?.getString("workerId") ?: ""
             val workerName =decodeArg(back.arguments?.getString("workerName"))
             WorkerAttendanceScreen(navController = navController,workerId = workerId,workerName = workerName)
+        }
+        if (BuildConfig.DEBUG) {
+            composable("debug_face_test") {
+                DebugFaceTestScreen(navController = navController)
+            }
         }
 
     }

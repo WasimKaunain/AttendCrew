@@ -49,7 +49,7 @@ data class AttendanceOutboxEntity(
     @ColumnInfo(name = "photoPath")
     val photoPath: String? = null,
 
-    /** New -> in_flight -> synced -> failed */
+    /** new | in_flight | failed | rejected | synced */
     @ColumnInfo(name = "status")
     val status: String = "new",
 
@@ -58,6 +58,12 @@ data class AttendanceOutboxEntity(
 
     @ColumnInfo(name = "lastError")
     val lastError: String? = null,
+
+    @ColumnInfo(name = "httpStatus")
+    val httpStatus: Int? = null,
+
+    @ColumnInfo(name = "lastAttemptAt")
+    val lastAttemptAt: Long? = null,
 
     @ColumnInfo(name = "createdAt")
     val createdAt: Long = System.currentTimeMillis()

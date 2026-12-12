@@ -36,7 +36,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Business
+import com.attendcrew.app.BuildConfig
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
@@ -152,6 +154,7 @@ fun DashboardScreen(navController: NavController)
     var showNotifications by remember { mutableStateOf(false) }
     val outboxRepo = remember {AttendanceOutboxRepository(context)}
     val pendingCount by outboxRepo.observePendingCount().collectAsState(initial = 0)
+    val rejectedCount by outboxRepo.observeRejectedCount().collectAsState(initial = 0)
     var pendingSyncRunning by remember {mutableStateOf(false)}
 
 
@@ -410,13 +413,15 @@ fun DashboardScreen(navController: NavController)
                                 subtitle =
                                     if (pendingSyncRunning)
                                         "Syncing..."
+                                    else if (rejectedCount > 0)
+                                        "$pendingCount pending · $rejectedCount rejected"
                                     else
                                         "$pendingCount pending",
                                 icon = Icons.Default.Sync,
                                 containerColor = cardColor,
                                 titleColor = titleColor,
                                 subtitleColor = subtitleColor,
-                                iconColor = if (pendingCount > 0)
+                                iconColor = if (pendingCount > 0 || rejectedCount > 0)
                                     Color(0xFFE65100)
                                 else
                                     iconColor,
@@ -440,6 +445,20 @@ fun DashboardScreen(navController: NavController)
                     item {QuickActionTile(title = "Check Out",subtitle = "Mark departure",icon = Icons.Default.Logout,containerColor = cardColor,titleColor = titleColor,subtitleColor = subtitleColor,iconColor = iconColor,onClick = { navigateWithGeofence("checkout") })}
                     item {QuickActionTile(title = "Face Enroll",subtitle = "Register face",icon = Icons.Default.FaceRetouchingNatural,containerColor = cardColor,titleColor = titleColor,subtitleColor = subtitleColor,iconColor = iconColor,onClick = { navController.navigate("face_enroll") })}
                     item {QuickActionTile(title = "Switch Site",subtitle = "Change site",icon = Icons.Default.Business,containerColor = cardColor,titleColor = titleColor,subtitleColor = subtitleColor,iconColor = iconColor,onClick = { navController.navigate("admin_site_selection") })}
+                    if (BuildConfig.DEBUG) {
+                        item {
+                            QuickActionTile(
+                                title = "Face Test (Debug)",
+                                subtitle = "1:N dry-run only",
+                                icon = Icons.Default.BugReport,
+                                containerColor = cardColor,
+                                titleColor = titleColor,
+                                subtitleColor = subtitleColor,
+                                iconColor = iconColor,
+                                onClick = { navController.navigate("debug_face_test") }
+                            )
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(22.dp))
