@@ -112,6 +112,12 @@ class FaceAnalyzer(
                     imageProxy.close(); return@addOnSuccessListener
                 }
 
+                if (faces.size > 1) {
+                    steadyFrames = 0; postP(0f)
+                    post(FaceStatus.MULTIPLE_FACES)
+                    imageProxy.close(); return@addOnSuccessListener
+                }
+
                 val face = faces[0]
                 val box  = face.boundingBox
 

@@ -48,6 +48,7 @@ import com.attendcrew.app.data.local.db.AttendanceOutboxRepository
 import com.attendcrew.app.data.local.db.AttendanceOutboxEntity
 import com.attendcrew.app.data.local.db.AppDatabase
 import com.attendcrew.app.utils.LocationHelper
+import com.attendcrew.app.utils.ml.FaceDetectionResult
 import com.attendcrew.app.utils.ml.FaceDetectorHelper
 import com.attendcrew.app.utils.ml.FaceEmbeddingManager
 import com.attendcrew.app.utils.ml.FaceMatcher
@@ -574,7 +575,13 @@ private suspend fun enrollFace(context: Context, bitmap: Bitmap, workerId: Strin
     return withContext(Dispatchers.IO) {
         try {
             val faceDetector  = FaceDetectorHelper()
-            val faceBitmap    = faceDetector.detectFace(bitmap) ?: bitmap
+            val faceBitmap    = when (val detection = faceDetector.detectSingleFace(bitmap)) {
+                is FaceDetectionResult.SingleFace -> detection.croppedBitmap
+                FaceDetectionResult.NoFace ->
+                    return@withContext "No face detected. Please align your face and try again."
+                is FaceDetectionResult.MultipleFaces ->
+                    return@withContext "Multiple faces detected (${detection.count}). Only one person should be in frame."
+            }
             val embedding     = FaceEmbeddingManager.getEmbedding(faceBitmap)
             val embeddingJson = Gson().toJson(embedding.toList())
             val file          = compressImage(context, bitmap)
@@ -590,7 +597,9 @@ private suspend fun enrollFace(context: Context, bitmap: Bitmap, workerId: Strin
     }
 }
 
-private const val LOCAL_MATCH_THRESHOLD_DEFAULT = 0.62f
+private const val LOCAL_MATCH_THRESHOLD_DEFAULT = FaceMatcher.DEFAULT_MATCH_THRESHOLD
+private const val LOCAL_MATCH_MIN_MARGIN_DEFAULT = FaceMatcher.DEFAULT_MIN_MARGIN
+private const val LOCAL_SINGLE_CANDIDATE_THRESHOLD_DEFAULT = FaceMatcher.DEFAULT_SINGLE_CANDIDATE_THRESHOLD
 
 private suspend fun attendanceAction(context: Context,bitmap: Bitmap,workerId: String,mode: String): String? = suspendCancellableCoroutine { cont ->
     val locationHelper = LocationHelper(context)
@@ -603,7 +612,22 @@ private suspend fun attendanceAction(context: Context,bitmap: Bitmap,workerId: S
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val faceDetector = FaceDetectorHelper()
-                    val faceBitmap = faceDetector.detectFace(bitmap) ?: bitmap
+                    val faceBitmap = when (val detection = faceDetector.detectSingleFace(bitmap)) {
+                        is FaceDetectionResult.SingleFace -> detection.croppedBitmap
+                        FaceDetectionResult.NoFace -> {
+                            android.util.Log.w("FACE_MATCH", "worker=$workerId face_detection_failed reason=NO_FACE_DETECTED")
+                            cont.resume("No face detected. Please look at the camera and try again.", null)
+                            return@launch
+                        }
+                        is FaceDetectionResult.MultipleFaces -> {
+                            android.util.Log.w(
+                                "FACE_MATCH",
+                                "worker=$workerId face_detection_failed reason=MULTIPLE_FACES_DETECTED count=${detection.count}"
+                            )
+                            cont.resume("Multiple faces detected. Only one person may scan at a time.", null)
+                            return@launch
+                        }
+                    }
                     val probeEmbedding = FaceEmbeddingManager.getEmbedding(faceBitmap)
 
                     // 1) Local face verification (offline)
@@ -645,22 +669,38 @@ private suspend fun attendanceAction(context: Context,bitmap: Bitmap,workerId: S
                         }
 
                     val threshold = LOCAL_MATCH_THRESHOLD_DEFAULT
+                    val minMargin = LOCAL_MATCH_MIN_MARGIN_DEFAULT
+                    val singleCandidateThreshold = LOCAL_SINGLE_CANDIDATE_THRESHOLD_DEFAULT
 
-                    val (faceOk, similarity) = if (target?.embedding != null)
-                    {
+                    // 1:N identity verification across all active enrolled workers (never reassigns targetId)
+                    val activeCandidates = workerRepo.getAll()
+                        .filter { w ->
+                            (w.status == null || w.status.equals("active", ignoreCase = true)) &&
+                                w.embedding != null &&
+                                w.embedding.isNotEmpty()
+                        }
+                        .map { w -> w.workerId to w.embedding!! }
 
-                        val sim = FaceMatcher.cosineSimilarity(probeEmbedding,target.embedding)
+                    val eval = FaceMatcher.evaluateTargetMatch(
+                        probe = probeEmbedding,
+                        targetId = targetId,
+                        candidates = activeCandidates,
+                        threshold = threshold,
+                        minMargin = minMargin,
+                        singleCandidateThreshold = singleCandidateThreshold
+                    )
+                    val faceOk = eval.wouldPass
+                    val similarity = eval.targetScore
 
-                        android.util.Log.d("FACE_MATCH","worker=$targetId similarity=$sim threshold=$threshold")
-
-                        Pair(sim >= threshold, sim)
-
-                    }
-                    else
-                    {
-                        android.util.Log.d("FACE_MATCH","worker=$targetId embedding missing")
-                        Pair(false, null)
-                    }
+                    android.util.Log.d(
+                        "FACE_MATCH",
+                        "mode=$mode target=${eval.targetId} targetScore=${eval.targetScore} " +
+                            "bestId=${eval.bestWorkerId} bestScore=${eval.bestScore} " +
+                            "secondBestId=${eval.secondBestWorkerId} secondBestScore=${eval.secondBestScore} " +
+                            "margin=${eval.margin} candidates=${eval.candidateCount} " +
+                            "threshold=$threshold minMargin=$minMargin singleThreshold=$singleCandidateThreshold " +
+                            "authorized=$faceOk reason=${eval.reason}"
+                    )
 
 
                     // Prepare common outbox fields (we enqueue on both pass/fail)
@@ -693,7 +733,7 @@ private suspend fun attendanceAction(context: Context,bitmap: Bitmap,workerId: S
                         WorkScheduler.enqueueOneTimeAttendanceSync(context)
 
                         cont.resume(
-                            if (target?.embedding == null) "Face not enrolled for this worker." else "Face verification failed.",
+                            FaceMatcher.rejectionMessageFor(eval.reason),
                             null
                         )
                         return@launch

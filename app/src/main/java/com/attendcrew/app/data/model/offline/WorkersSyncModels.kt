@@ -5,7 +5,9 @@ import com.google.gson.annotations.SerializedName
 /** Matches backend: GET /mobile/sync/workers */
 data class WorkersSyncResponse(
     val count: Int,
-    val workers: List<SyncWorker>
+    val workers: List<SyncWorker>,
+    @SerializedName("active_worker_ids")
+    val activeWorkerIds: List<String>? = null
 )
 
 data class SyncWorker(

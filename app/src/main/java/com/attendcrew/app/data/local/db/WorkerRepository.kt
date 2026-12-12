@@ -7,6 +7,8 @@ class WorkerRepository(context: Context) {
     private val dao = db.workerDao()
 
     suspend fun upsertAll(workers: List<WorkerEntity>) = dao.upsertAll(workers)
+    suspend fun reconcileActiveWorkers(workers: List<WorkerEntity>, activeWorkerIds: List<String>?) =
+        dao.reconcileActiveWorkers(workers, activeWorkerIds)
     suspend fun getAll() = dao.getAll()
     suspend fun getById(workerId: String) = dao.getById(workerId)
     suspend fun clearAll() = dao.clearAll()

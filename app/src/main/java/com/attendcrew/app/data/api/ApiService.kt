@@ -156,7 +156,7 @@ interface ApiService {
         @Part("threshold") threshold: RequestBody? = null,
         @Part("device_attendance_id") deviceAttendanceId: RequestBody? = null,
         @Part photo: MultipartBody.Part? = null
-    ): Response<Any>
+    ): Response<com.attendcrew.app.data.model.offline.OfflineSyncAckResponse>
 
     @Multipart
     @POST("mobile/offline/check-out")
@@ -170,7 +170,7 @@ interface ApiService {
         @Part("threshold") threshold: RequestBody? = null,
         @Part("device_attendance_id") deviceAttendanceId: RequestBody? = null,
         @Part photo: MultipartBody.Part? = null
-    ): Response<Any>
+    ): Response<com.attendcrew.app.data.model.offline.OfflineSyncAckResponse>
 
     @Multipart
     @POST("mobile/offline/selfie")
