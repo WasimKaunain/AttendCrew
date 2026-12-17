@@ -56,7 +56,7 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            buildConfigField("String", "API_BASE_URL", "\"https://app.aintsol.com/api/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://owned-sandwich-bolt-introductory.trycloudflare.com/api/\"")
 
             signingConfig = signingConfigs.getByName("release")
 
@@ -68,7 +68,7 @@ android {
 
         debug {
             isMinifyEnabled = false
-            buildConfigField("String", "API_BASE_URL", "\"http://10.187.30.114:8000/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://owned-sandwich-bolt-introductory.trycloudflare.com/api/\"")
         }
     }
 
